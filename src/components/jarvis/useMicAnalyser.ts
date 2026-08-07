@@ -43,7 +43,7 @@ export function useMicAnalyser() {
           const from = Math.floor((i / out.length) * bins.length * 0.7);
           const to = Math.floor(((i + 1) / out.length) * bins.length * 0.7);
           let sum = 0;
-          for (let j = from; j < to; j++) sum += bins[j];
+          for (let j = from; j < to; j++) sum += bins[j] ?? 0;
           out[i] = Math.min(1, sum / Math.max(1, to - from) / 200);
         }
         setLevels(out);

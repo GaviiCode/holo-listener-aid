@@ -44,7 +44,7 @@ export function HoloCore({ listening, levels }: Props) {
         const target = data
           ? Math.max(idle, data[Math.floor((i / bars) * data.length)] ?? idle)
           : idle;
-        smooth[i] += (target - smooth[i]) * 0.22;
+        smooth[i] = (smooth[i] ?? 0) + (target - (smooth[i] ?? 0)) * 0.22;
       }
 
       // rotating outer arcs
@@ -69,7 +69,7 @@ export function HoloCore({ listening, levels }: Props) {
       ctx.globalAlpha = 1;
       for (let i = 0; i < bars; i++) {
         const a = (i / bars) * Math.PI * 2 - Math.PI / 2;
-        const v = smooth[i];
+        const v = smooth[i] ?? 0;
         const inner = 108;
         const outer = inner + 12 + v * 96;
         const grad = ctx.createLinearGradient(
@@ -96,7 +96,7 @@ export function HoloCore({ listening, levels }: Props) {
       for (let i = 0; i <= bars; i++) {
         const idx = i % bars;
         const a = (idx / bars) * Math.PI * 2;
-        const r = 74 + smooth[idx] * 34 + Math.sin(t / 700 + idx) * 3;
+        const r = 74 + (smooth[idx] ?? 0) * 34 + Math.sin(t / 700 + idx) * 3;
         const x = cx + Math.cos(a) * r;
         const y = cy + Math.sin(a) * r;
         i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
