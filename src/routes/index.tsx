@@ -54,7 +54,7 @@ function Jarvis() {
       />
 
       <header className="flex items-center justify-between px-6 py-6 md:px-12">
-        <h1 className="font-display text-glow text-lg tracking-[0.45em] text-primary">JARVIS</h1>
+        <h1 className="font-display text-glow text-lg tracking-[0.3em] text-primary">PROJECT-JARVIS By GAVII</h1>
         <span className="font-display text-xs tracking-[0.3em] text-muted-foreground">
           {listening ? "MIC · ONLINE" : "MIC · STANDBY"}
         </span>
