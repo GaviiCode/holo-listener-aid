@@ -32,6 +32,7 @@ type Entry = { id: number; role: "user" | "jarvis"; text: string };
 function Jarvis() {
   const { listening, levels, error, toggle } = useMicAnalyser();
   const [log, setLog] = useState<Entry[]>([]);
+  const replies = log.filter((e) => e.role === "jarvis");
 
   const ask = (text: string) => {
     const id = Date.now();
