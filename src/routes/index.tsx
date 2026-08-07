@@ -32,6 +32,7 @@ type Entry = { id: number; role: "user" | "jarvis"; text: string };
 function Jarvis() {
   const { listening, levels, error, toggle } = useMicAnalyser();
   const [log, setLog] = useState<Entry[]>([]);
+  const replies = log.filter((e) => e.role === "jarvis");
 
   const ask = (text: string) => {
     const id = Date.now();
@@ -60,33 +61,39 @@ function Jarvis() {
         </span>
       </header>
 
-      <section className="flex flex-1 items-center justify-center px-4">
-        <HoloCore listening={listening} levels={levels} />
-      </section>
-
-      <section className="mx-auto w-full max-w-2xl px-4 pb-8">
-        {log.length > 0 && (
-          <div className="mb-3 max-h-40 space-y-2 overflow-y-auto text-sm">
-            {log.map((e) => (
-              <p
-                key={e.id}
-                className={
-                  e.role === "user"
-                    ? "text-right text-foreground"
-                    : "text-left text-primary/85"
-                }
-              >
-                <span className="font-display mr-2 text-xs tracking-widest text-muted-foreground">
-                  {e.role === "user" ? "YOU" : "JARVIS"}
-                </span>
-                {e.text}
-              </p>
-            ))}
+      <div className="flex flex-1 flex-col gap-6 px-4 pb-8 md:flex-row md:px-12">
+        <section className="flex flex-1 flex-col">
+          <div className="flex flex-1 items-center justify-center">
+            <HoloCore listening={listening} levels={levels} />
           </div>
-        )}
-        {error && <p className="mb-3 text-center text-sm text-destructive">{error}</p>}
-        <CommandBar listening={listening} onToggleListening={toggle} onSubmit={ask} />
-      </section>
+          <div className="mx-auto w-full max-w-2xl">
+            {error && <p className="mb-3 text-center text-sm text-destructive">{error}</p>}
+            <CommandBar listening={listening} onToggleListening={toggle} onSubmit={ask} />
+          </div>
+        </section>
+
+        <aside className="holo-panel flex w-full flex-col rounded-2xl p-4 md:w-[22rem] md:max-w-sm lg:w-96">
+          <h2 className="font-display text-glow mb-3 text-xs tracking-[0.3em] text-primary">
+            JARVIS · TRANSCRIPT
+          </h2>
+          <div className="flex-1 space-y-3 overflow-y-auto pr-1 text-sm md:max-h-[70vh]">
+            {replies.length === 0 ? (
+              <p className="text-muted-foreground">
+                No responses yet. Ask Jarvis something to begin.
+              </p>
+            ) : (
+              replies.map((e) => (
+                <p key={e.id} className="text-primary/85">
+                  <span className="font-display mr-2 text-xs tracking-widest text-muted-foreground">
+                    JARVIS
+                  </span>
+                  {e.text}
+                </p>
+              ))
+            )}
+          </div>
+        </aside>
+      </div>
     </main>
   );
 }
