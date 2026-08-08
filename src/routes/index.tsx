@@ -174,18 +174,18 @@ function Jarvis() {
 
         <aside className="holo-panel flex w-full flex-col rounded-2xl p-4 md:w-[22rem] md:max-w-sm lg:w-96">
           <h2 className="font-display text-glow mb-3 text-xs tracking-[0.3em] text-primary">
-            JARVIS · TRANSCRIPT
+            {assistantName} · TRANSCRIPT
           </h2>
           <div className="flex-1 space-y-3 overflow-y-auto pr-1 text-sm md:max-h-[70vh]">
             {replies.length === 0 ? (
               <p className="text-muted-foreground">
-                No responses yet. Ask Jarvis something to begin.
+                No responses yet. Ask {assistantName} something to begin.
               </p>
             ) : (
               replies.map((e) => (
                 <p key={e.id} className="text-primary/85">
                   <span className="font-display mr-2 text-xs tracking-widest text-muted-foreground">
-                    JARVIS
+                    {assistantName}
                   </span>
                   {e.text}
                 </p>
@@ -193,6 +193,7 @@ function Jarvis() {
             )}
           </div>
         </aside>
+
       </div>
 
     </main>
