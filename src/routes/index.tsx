@@ -157,8 +157,11 @@ function Jarvis() {
                 </div>
               </div>
               <div className="pt-2">
-                <Button className="w-full font-display tracking-widest">Save Identity</Button>
+                <DialogClose asChild>
+                  <Button className="w-full font-display tracking-widest">Save Identity</Button>
+                </DialogClose>
               </div>
+
             </DialogContent>
           </Dialog>
         </nav>
