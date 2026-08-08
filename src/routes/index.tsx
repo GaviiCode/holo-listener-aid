@@ -1,9 +1,23 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
-import { Brain, Database, Eye, Key, Settings } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Bot, Brain, Database, Eye, Key, Settings } from "lucide-react";
 import { CommandBar } from "@/components/jarvis/CommandBar";
 import { HoloCore } from "@/components/jarvis/HoloCore";
 import { useMicAnalyser } from "@/components/jarvis/useMicAnalyser";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+
 
 
 export const Route = createFileRoute("/")({
@@ -34,7 +48,17 @@ type Entry = { id: number; role: "user" | "jarvis"; text: string };
 function Jarvis() {
   const { listening, levels, error, toggle } = useMicAnalyser();
   const [log, setLog] = useState<Entry[]>([]);
+  const [assistantName, setAssistantName] = useState(() => localStorage.getItem("jarvis.name") || "JARVIS");
+  const [wakePhrase, setWakePhrase] = useState(() => localStorage.getItem("jarvis.wake") || "Hey Jarvis");
   const replies = log.filter((e) => e.role === "jarvis");
+
+  useEffect(() => {
+    localStorage.setItem("jarvis.name", assistantName);
+  }, [assistantName]);
+
+  useEffect(() => {
+    localStorage.setItem("jarvis.wake", wakePhrase);
+  }, [wakePhrase]);
 
   const ask = (text: string) => {
     const id = Date.now();
@@ -44,10 +68,11 @@ function Jarvis() {
       {
         id: id + 1,
         role: "jarvis",
-        text: `Command received: "${text}". Awaiting backend link to process this request.`,
+        text: `${assistantName} received: "${text}". Awaiting backend link to process this request.`,
       },
     ]);
   };
+
 
   return (
     <main className="relative flex min-h-screen flex-col overflow-hidden">
@@ -83,7 +108,64 @@ function Jarvis() {
               </span>
             </button>
           ))}
+
+          <Dialog>
+            <DialogTrigger asChild>
+              <button
+                className="group flex flex-col items-center gap-1 rounded-xl p-2 transition-colors hover:bg-primary/10 hover:text-primary"
+                aria-label="Assistant Identity"
+              >
+                <Bot className="h-5 w-5 text-primary/80 group-hover:text-primary" />
+                <span className="font-display hidden text-[10px] uppercase tracking-wider text-muted-foreground group-hover:text-primary md:block">
+                  Identity
+                </span>
+              </button>
+            </DialogTrigger>
+            <DialogContent className="holo-panel max-w-xl border-none sm:rounded-2xl">
+              <DialogHeader>
+                <DialogTitle className="font-display text-glow text-lg tracking-widest text-primary">
+                  ASSISTANT IDENTITY
+                </DialogTitle>
+                <DialogDescription className="text-muted-foreground">
+                  Customise how JARVIS introduces itself and the phrase that wakes it up.
+                </DialogDescription>
+              </DialogHeader>
+              <div className="grid gap-6 pt-2 sm:grid-cols-2">
+                <div className="space-y-2">
+                  <Label htmlFor="assistant-name" className="font-display text-xs tracking-widest text-primary">
+                    Name
+                  </Label>
+                  <Input
+                    id="assistant-name"
+                    value={assistantName}
+                    onChange={(e) => setAssistantName(e.target.value)}
+                    placeholder="JARVIS"
+                    className="bg-background/40 border-primary/20 text-foreground placeholder:text-muted-foreground focus-visible:ring-primary"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="wake-phrase" className="font-display text-xs tracking-widest text-primary">
+                    Wake Up Call
+                  </Label>
+                  <Input
+                    id="wake-phrase"
+                    value={wakePhrase}
+                    onChange={(e) => setWakePhrase(e.target.value)}
+                    placeholder="Hey Jarvis"
+                    className="bg-background/40 border-primary/20 text-foreground placeholder:text-muted-foreground focus-visible:ring-primary"
+                  />
+                </div>
+              </div>
+              <div className="pt-2">
+                <DialogClose asChild>
+                  <Button className="w-full font-display tracking-widest">Save Identity</Button>
+                </DialogClose>
+              </div>
+
+            </DialogContent>
+          </Dialog>
         </nav>
+
 
         <section className="flex flex-1 flex-col">
           <div className="flex flex-1 items-center justify-center">
@@ -97,18 +179,18 @@ function Jarvis() {
 
         <aside className="holo-panel flex w-full flex-col rounded-2xl p-4 md:w-[22rem] md:max-w-sm lg:w-96">
           <h2 className="font-display text-glow mb-3 text-xs tracking-[0.3em] text-primary">
-            JARVIS · TRANSCRIPT
+            {assistantName} · TRANSCRIPT
           </h2>
           <div className="flex-1 space-y-3 overflow-y-auto pr-1 text-sm md:max-h-[70vh]">
             {replies.length === 0 ? (
               <p className="text-muted-foreground">
-                No responses yet. Ask Jarvis something to begin.
+                No responses yet. Ask {assistantName} something to begin.
               </p>
             ) : (
               replies.map((e) => (
                 <p key={e.id} className="text-primary/85">
                   <span className="font-display mr-2 text-xs tracking-widest text-muted-foreground">
-                    JARVIS
+                    {assistantName}
                   </span>
                   {e.text}
                 </p>
@@ -116,6 +198,7 @@ function Jarvis() {
             )}
           </div>
         </aside>
+
       </div>
 
     </main>
