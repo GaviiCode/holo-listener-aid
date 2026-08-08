@@ -1,8 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
+import { Brain, Database, Eye, Key, Settings } from "lucide-react";
 import { CommandBar } from "@/components/jarvis/CommandBar";
 import { HoloCore } from "@/components/jarvis/HoloCore";
 import { useMicAnalyser } from "@/components/jarvis/useMicAnalyser";
+
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -61,7 +63,28 @@ function Jarvis() {
         </span>
       </header>
 
-      <div className="flex flex-1 flex-col gap-6 px-4 pb-8 md:flex-row md:px-12">
+      <div className="flex flex-1 flex-col gap-4 px-4 pb-8 md:flex-row md:px-8">
+        <nav className="holo-panel flex flex-row justify-center gap-2 rounded-2xl p-3 md:flex-col md:gap-4">
+          {[
+            { icon: Eye, label: "Vision" },
+            { icon: Brain, label: "AI Model" },
+            { icon: Database, label: "Memory" },
+            { icon: Settings, label: "Settings" },
+            { icon: Key, label: "API Keys" },
+          ].map((item) => (
+            <button
+              key={item.label}
+              className="group flex flex-col items-center gap-1 rounded-xl p-2 transition-colors hover:bg-primary/10 hover:text-primary"
+              aria-label={item.label}
+            >
+              <item.icon className="h-5 w-5 text-primary/80 group-hover:text-primary" />
+              <span className="font-display hidden text-[10px] uppercase tracking-wider text-muted-foreground group-hover:text-primary md:block">
+                {item.label}
+              </span>
+            </button>
+          ))}
+        </nav>
+
         <section className="flex flex-1 flex-col">
           <div className="flex flex-1 items-center justify-center">
             <HoloCore listening={listening} levels={levels} />
@@ -94,6 +117,7 @@ function Jarvis() {
           </div>
         </aside>
       </div>
+
     </main>
   );
 }
