@@ -46,7 +46,17 @@ type Entry = { id: number; role: "user" | "jarvis"; text: string };
 function Jarvis() {
   const { listening, levels, error, toggle } = useMicAnalyser();
   const [log, setLog] = useState<Entry[]>([]);
+  const [assistantName, setAssistantName] = useState(() => localStorage.getItem("jarvis.name") || "JARVIS");
+  const [wakePhrase, setWakePhrase] = useState(() => localStorage.getItem("jarvis.wake") || "Hey Jarvis");
   const replies = log.filter((e) => e.role === "jarvis");
+
+  useEffect(() => {
+    localStorage.setItem("jarvis.name", assistantName);
+  }, [assistantName]);
+
+  useEffect(() => {
+    localStorage.setItem("jarvis.wake", wakePhrase);
+  }, [wakePhrase]);
 
   const ask = (text: string) => {
     const id = Date.now();
@@ -56,10 +66,11 @@ function Jarvis() {
       {
         id: id + 1,
         role: "jarvis",
-        text: `Command received: "${text}". Awaiting backend link to process this request.`,
+        text: `${assistantName} received: "${text}". Awaiting backend link to process this request.`,
       },
     ]);
   };
+
 
   return (
     <main className="relative flex min-h-screen flex-col overflow-hidden">
