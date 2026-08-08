@@ -349,19 +349,23 @@ function Jarvis() {
                   Keys are stored locally in this browser only.
                 </DialogDescription>
               </DialogHeader>
-              <div className="space-y-2 pt-2">
-                <Label htmlFor="gemini-key" className="font-display text-xs tracking-widest text-primary">
-                  Gemini API
-                </Label>
-                <Input
-                  id="gemini-key"
-                  type="password"
-                  autoComplete="off"
-                  value={geminiKey}
-                  onChange={(e) => setGeminiKey(e.target.value)}
-                  placeholder="AIza..."
-                  className="bg-background/40 border-primary/20 text-foreground placeholder:text-muted-foreground focus-visible:ring-primary"
-                />
+              <div className="grid max-h-[55vh] gap-4 overflow-y-auto pt-2 pr-1 sm:grid-cols-2">
+                {API_KEY_FIELDS.map((f) => (
+                  <div key={f.id} className="space-y-2">
+                    <Label htmlFor={`${f.id}-key`} className="font-display text-xs tracking-widest text-primary">
+                      {f.label}
+                    </Label>
+                    <Input
+                      id={`${f.id}-key`}
+                      type="password"
+                      autoComplete="off"
+                      value={apiKeys[f.id] ?? ""}
+                      onChange={(e) => setApiKeys((prev) => ({ ...prev, [f.id]: e.target.value }))}
+                      placeholder={f.placeholder}
+                      className={fieldClass}
+                    />
+                  </div>
+                ))}
               </div>
               <div className="pt-2">
                 <DialogClose asChild>
@@ -396,7 +400,7 @@ function Jarvis() {
               replies.map((e) => (
                 <p key={e.id} className="text-primary/85">
                   <span className="font-display mr-2 text-xs tracking-widest text-muted-foreground">
-                    {assistantName}
+                    Assistant
                   </span>
                   {e.text}
                 </p>
