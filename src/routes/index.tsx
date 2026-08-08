@@ -1,8 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
+import { Brain, Database, Eye, Key, Settings } from "lucide-react";
 import { CommandBar } from "@/components/jarvis/CommandBar";
 import { HoloCore } from "@/components/jarvis/HoloCore";
 import { useMicAnalyser } from "@/components/jarvis/useMicAnalyser";
+
 
 export const Route = createFileRoute("/")({
   head: () => ({
