@@ -50,6 +50,7 @@ function Jarvis() {
   const [log, setLog] = useState<Entry[]>([]);
   const [assistantName, setAssistantName] = useState(() => localStorage.getItem("jarvis.name") || "JARVIS");
   const [wakePhrase, setWakePhrase] = useState(() => localStorage.getItem("jarvis.wake") || "Hey Jarvis");
+  const [geminiKey, setGeminiKey] = useState(() => localStorage.getItem("jarvis.key.gemini") || "");
   const replies = log.filter((e) => e.role === "jarvis");
 
   useEffect(() => {
@@ -59,6 +60,10 @@ function Jarvis() {
   useEffect(() => {
     localStorage.setItem("jarvis.wake", wakePhrase);
   }, [wakePhrase]);
+
+  useEffect(() => {
+    localStorage.setItem("jarvis.key.gemini", geminiKey);
+  }, [geminiKey]);
 
   const ask = (text: string) => {
     const id = Date.now();
@@ -95,7 +100,6 @@ function Jarvis() {
             { icon: Brain, label: "AI Model" },
             { icon: Database, label: "Memory" },
             { icon: Settings, label: "Settings" },
-            { icon: Key, label: "API Keys" },
           ].map((item) => (
             <button
               key={item.label}
@@ -162,6 +166,49 @@ function Jarvis() {
                 </DialogClose>
               </div>
 
+            </DialogContent>
+          </Dialog>
+
+          <Dialog>
+            <DialogTrigger asChild>
+              <button
+                className="group flex flex-col items-center gap-1 rounded-xl p-2 transition-colors hover:bg-primary/10 hover:text-primary"
+                aria-label="API Keys"
+              >
+                <Key className="h-5 w-5 text-primary/80 group-hover:text-primary" />
+                <span className="font-display hidden text-[10px] uppercase tracking-wider text-muted-foreground group-hover:text-primary md:block">
+                  API Keys
+                </span>
+              </button>
+            </DialogTrigger>
+            <DialogContent className="holo-panel max-w-xl border-none sm:rounded-2xl">
+              <DialogHeader>
+                <DialogTitle className="font-display text-glow text-lg tracking-widest text-primary">
+                  API KEYS
+                </DialogTitle>
+                <DialogDescription className="text-muted-foreground">
+                  Keys are stored locally in this browser only.
+                </DialogDescription>
+              </DialogHeader>
+              <div className="space-y-2 pt-2">
+                <Label htmlFor="gemini-key" className="font-display text-xs tracking-widest text-primary">
+                  Gemini API
+                </Label>
+                <Input
+                  id="gemini-key"
+                  type="password"
+                  autoComplete="off"
+                  value={geminiKey}
+                  onChange={(e) => setGeminiKey(e.target.value)}
+                  placeholder="AIza..."
+                  className="bg-background/40 border-primary/20 text-foreground placeholder:text-muted-foreground focus-visible:ring-primary"
+                />
+              </div>
+              <div className="pt-2">
+                <DialogClose asChild>
+                  <Button className="w-full font-display tracking-widest">Save Keys</Button>
+                </DialogClose>
+              </div>
             </DialogContent>
           </Dialog>
         </nav>
