@@ -106,7 +106,61 @@ function Jarvis() {
               </span>
             </button>
           ))}
+
+          <Dialog>
+            <DialogTrigger asChild>
+              <button
+                className="group flex flex-col items-center gap-1 rounded-xl p-2 transition-colors hover:bg-primary/10 hover:text-primary"
+                aria-label="Assistant Identity"
+              >
+                <Bot className="h-5 w-5 text-primary/80 group-hover:text-primary" />
+                <span className="font-display hidden text-[10px] uppercase tracking-wider text-muted-foreground group-hover:text-primary md:block">
+                  Identity
+                </span>
+              </button>
+            </DialogTrigger>
+            <DialogContent className="holo-panel max-w-xl border-none sm:rounded-2xl">
+              <DialogHeader>
+                <DialogTitle className="font-display text-glow text-lg tracking-widest text-primary">
+                  ASSISTANT IDENTITY
+                </DialogTitle>
+                <DialogDescription className="text-muted-foreground">
+                  Customise how JARVIS introduces itself and the phrase that wakes it up.
+                </DialogDescription>
+              </DialogHeader>
+              <div className="grid gap-6 pt-2 sm:grid-cols-2">
+                <div className="space-y-2">
+                  <Label htmlFor="assistant-name" className="font-display text-xs tracking-widest text-primary">
+                    Name
+                  </Label>
+                  <Input
+                    id="assistant-name"
+                    value={assistantName}
+                    onChange={(e) => setAssistantName(e.target.value)}
+                    placeholder="JARVIS"
+                    className="bg-background/40 border-primary/20 text-foreground placeholder:text-muted-foreground focus-visible:ring-primary"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="wake-phrase" className="font-display text-xs tracking-widest text-primary">
+                    Wake Up Call
+                  </Label>
+                  <Input
+                    id="wake-phrase"
+                    value={wakePhrase}
+                    onChange={(e) => setWakePhrase(e.target.value)}
+                    placeholder="Hey Jarvis"
+                    className="bg-background/40 border-primary/20 text-foreground placeholder:text-muted-foreground focus-visible:ring-primary"
+                  />
+                </div>
+              </div>
+              <div className="pt-2">
+                <Button className="w-full font-display tracking-widest">Save Identity</Button>
+              </div>
+            </DialogContent>
+          </Dialog>
         </nav>
+
 
         <section className="flex flex-1 flex-col">
           <div className="flex flex-1 items-center justify-center">
