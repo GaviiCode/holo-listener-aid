@@ -1,9 +1,21 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
-import { Brain, Database, Eye, Key, Settings } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Bot, Brain, Database, Eye, Key, Settings } from "lucide-react";
 import { CommandBar } from "@/components/jarvis/CommandBar";
 import { HoloCore } from "@/components/jarvis/HoloCore";
 import { useMicAnalyser } from "@/components/jarvis/useMicAnalyser";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+
 
 
 export const Route = createFileRoute("/")({
