@@ -430,6 +430,7 @@ function Jarvis() {
               onToggleListening={toggle}
               onSubmit={ask}
               onAttach={attach}
+              assistantName={assistantName}
             />
           </div>
         </section>
