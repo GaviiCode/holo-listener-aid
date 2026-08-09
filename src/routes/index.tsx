@@ -1,6 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
-import { Bot, Brain, Database, Eye, Key, Settings } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import {
+  Bot,
+  Brain,
+  Database,
+  Eye,
+  Key,
+  Maximize2,
+  Minus,
+  Settings,
+  X,
+} from "lucide-react";
 import { CommandBar } from "@/components/jarvis/CommandBar";
 import { HoloCore } from "@/components/jarvis/HoloCore";
 import { useMicAnalyser } from "@/components/jarvis/useMicAnalyser";
@@ -28,6 +38,8 @@ import {
 } from "@/components/ui/select";
 
 
+
+import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -92,7 +104,15 @@ function Jarvis() {
   const [micDeviceId, setMicDeviceId] = useState(() => localStorage.getItem("jarvis.mic") || "default");
   const [humor, setHumor] = useState(() => Number(localStorage.getItem("jarvis.humor") ?? 50));
   const [mics, setMics] = useState<{ deviceId: string; label: string }[]>([]);
+  const [visionOpen, setVisionOpen] = useState(false);
+  const [visionState, setVisionState] = useState<"normal" | "full" | "min">("normal");
+  const transcriptRef = useRef<HTMLDivElement>(null);
   const replies = log.filter((e) => e.role === "jarvis");
+
+  useEffect(() => {
+    const el = transcriptRef.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [replies.length]);
 
   useEffect(() => {
     localStorage.setItem("jarvis.name", assistantName);
@@ -145,6 +165,20 @@ function Jarvis() {
     ]);
   };
 
+  const attach = (files: File[], kind: string) => {
+    const id = Date.now();
+    const names = files.map((f) => f.name).join(", ");
+    setLog((prev) => [
+      ...prev.slice(-6),
+      { id, role: "user", text: `Attached ${kind}: ${names}` },
+      {
+        id: id + 1,
+        role: "jarvis",
+        text: `${assistantName} received ${files.length} ${kind} file(s): ${names}. Awaiting backend link to process them.`,
+      },
+    ]);
+  };
+
 
   return (
     <main className="relative flex min-h-screen flex-col overflow-hidden">
@@ -162,7 +196,15 @@ function Jarvis() {
 
       <div className="flex flex-1 flex-col gap-4 px-4 pb-8 md:flex-row md:px-8">
         <nav className="holo-panel flex flex-row justify-center gap-2 rounded-2xl p-3 md:flex-col md:gap-4">
-          <button className={trayButtonClass} aria-label="Vision">
+          <button
+            type="button"
+            onClick={() => {
+              setVisionOpen(true);
+              setVisionState("normal");
+            }}
+            className={trayButtonClass}
+            aria-label="Vision"
+          >
             <Eye className="h-5 w-5 text-primary/80 group-hover:text-primary" />
             <span className={trayLabelClass}>Vision</span>
           </button>
@@ -290,7 +332,7 @@ function Jarvis() {
                   ASSISTANT IDENTITY
                 </DialogTitle>
                 <DialogDescription className="text-muted-foreground">
-                  Customise how JARVIS introduces itself and the phrase that wakes it up.
+                  Customise how {assistantName} introduces itself and the phrase that wakes it up.
                 </DialogDescription>
               </DialogHeader>
               <div className="grid gap-6 pt-2 sm:grid-cols-2">
@@ -383,7 +425,13 @@ function Jarvis() {
           </div>
           <div className="mx-auto w-full max-w-2xl">
             {error && <p className="mb-3 text-center text-sm text-destructive">{error}</p>}
-            <CommandBar listening={listening} onToggleListening={toggle} onSubmit={ask} />
+            <CommandBar
+              listening={listening}
+              onToggleListening={toggle}
+              onSubmit={ask}
+              onAttach={attach}
+              assistantName={assistantName}
+            />
           </div>
         </section>
 
@@ -391,7 +439,10 @@ function Jarvis() {
           <h2 className="font-display text-glow mb-3 text-xs tracking-[0.3em] text-primary">
             {assistantName} · TRANSCRIPT
           </h2>
-          <div className="flex-1 space-y-3 overflow-y-auto pr-1 text-sm md:max-h-[70vh]">
+          <div
+            ref={transcriptRef}
+            className="holo-scroll flex-1 space-y-3 overflow-y-auto pr-2 text-sm md:max-h-[70vh]"
+          >
             {replies.length === 0 ? (
               <p className="text-muted-foreground">
                 No responses yet. Ask {assistantName} something to begin.
@@ -410,6 +461,66 @@ function Jarvis() {
         </aside>
 
       </div>
+
+      {visionOpen && (
+        <div
+          className={cn(
+            "fixed z-50 flex flex-col",
+            visionState === "full" && "inset-0",
+            visionState === "normal" &&
+              "left-1/2 top-1/2 h-[70vh] w-[min(56rem,92vw)] -translate-x-1/2 -translate-y-1/2",
+            visionState === "min" && "bottom-4 right-4 h-12 w-72",
+          )}
+          role="dialog"
+          aria-label="Vision window"
+        >
+          <div
+            className={cn(
+              "holo-panel flex h-full flex-col overflow-hidden",
+              visionState === "full" ? "rounded-none" : "rounded-2xl",
+            )}
+          >
+            <div className="flex items-center justify-between border-b border-primary/20 px-4 py-2">
+              <span className="font-display text-glow text-xs tracking-[0.3em] text-primary">
+                {assistantName} · VISION
+              </span>
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  aria-label="Minimize vision window"
+                  onClick={() => setVisionState("min")}
+                  className="flex h-8 w-8 items-center justify-center rounded-lg text-primary/80 transition-colors hover:bg-primary/15 hover:text-primary"
+                >
+                  <Minus className="h-4 w-4" />
+                </button>
+                <button
+                  type="button"
+                  aria-label={visionState === "full" ? "Restore vision window" : "Fullscreen vision window"}
+                  onClick={() => setVisionState(visionState === "full" ? "normal" : "full")}
+                  className="flex h-8 w-8 items-center justify-center rounded-lg text-primary/80 transition-colors hover:bg-primary/15 hover:text-primary"
+                >
+                  <Maximize2 className="h-4 w-4" />
+                </button>
+                <button
+                  type="button"
+                  aria-label="Close vision window"
+                  onClick={() => setVisionOpen(false)}
+                  className="flex h-8 w-8 items-center justify-center rounded-lg text-destructive/80 transition-colors hover:bg-destructive/20 hover:text-destructive"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+            {visionState !== "min" && (
+              <div className="grid-floor flex flex-1 items-center justify-center">
+                <p className="font-display text-xs tracking-[0.3em] text-muted-foreground">
+                  VISION FEED · OFFLINE
+                </p>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
 
     </main>
   );
