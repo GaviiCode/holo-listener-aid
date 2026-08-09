@@ -189,9 +189,21 @@ function Jarvis() {
 
       <header className="flex items-center justify-between px-6 py-6 md:px-12">
         <h1 className="font-display text-glow text-lg tracking-[0.3em] text-primary">PROJECT-JARVIS By GAVII</h1>
-        <span className="font-display text-xs tracking-[0.3em] text-muted-foreground">
-          {listening ? "MIC · ONLINE" : "MIC · STANDBY"}
-        </span>
+        <div className="flex items-center gap-4">
+          <span
+            className="font-display flex items-center gap-2 text-xs tracking-[0.2em] text-primary"
+            title="Active AI model"
+          >
+            <span className="relative flex h-2 w-2">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-75" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-primary" />
+            </span>
+            {(AI_MODELS.find((m) => m.id === aiModel)?.label ?? aiModel).toUpperCase()}
+          </span>
+          <span className="font-display text-xs tracking-[0.3em] text-muted-foreground">
+            {listening ? "MIC · ONLINE" : "MIC · STANDBY"}
+          </span>
+        </div>
       </header>
 
       <div className="flex flex-1 flex-col gap-4 px-4 pb-8 md:flex-row md:px-8">
