@@ -23,6 +23,7 @@ type Props = {
   onToggleListening: () => void;
   onSubmit: (text: string) => void;
   onAttach?: (files: File[], kind: string) => void;
+  assistantName?: string;
 };
 
 const UPLOAD_OPTIONS = [
@@ -40,7 +41,13 @@ const UPLOAD_OPTIONS = [
   { id: "audio", label: "Upload Audio Files", icon: FileAudio, accept: "audio/*", multiple: true, directory: false },
 ];
 
-export function CommandBar({ listening, onToggleListening, onSubmit, onAttach }: Props) {
+export function CommandBar({
+  listening,
+  onToggleListening,
+  onSubmit,
+  onAttach,
+  assistantName = "Jarvis",
+}: Props) {
   const [value, setValue] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
   const pending = useRef<(typeof UPLOAD_OPTIONS)[number] | null>(null);
@@ -106,8 +113,8 @@ export function CommandBar({ listening, onToggleListening, onSubmit, onAttach }:
       <input
         value={value}
         onChange={(e) => setValue(e.target.value)}
-        placeholder="Ask Jarvis anything…"
-        aria-label="Ask Jarvis a question"
+        placeholder={`Ask ${assistantName} anything…`}
+        aria-label={`Ask ${assistantName} a question`}
         className="h-12 flex-1 bg-transparent px-4 text-base text-foreground placeholder:text-muted-foreground focus:outline-none"
       />
       <button
