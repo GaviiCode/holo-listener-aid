@@ -88,7 +88,7 @@ const trayLabelClass =
   "font-display hidden text-[10px] uppercase tracking-wider text-muted-foreground group-hover:text-primary md:block";
 const fieldClass =
   "border-white/10 bg-white/5 text-foreground placeholder:text-muted-foreground focus-visible:ring-ring";
-const titleClass = "font-display text-glow text-lg tracking-widest text-primary";
+const titleClass = "font-display text-sm font-medium tracking-wide text-foreground";
 
 function Jarvis() {
   const { listening, levels, error, toggle } = useMicAnalyser();
