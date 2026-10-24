@@ -83,11 +83,11 @@ const API_KEY_FIELDS = [
 ];
 
 const trayButtonClass =
-  "group flex flex-col items-center gap-1 rounded-xl p-2 transition-colors hover:bg-primary/10 hover:text-primary";
+  "group flex flex-col items-center gap-1 rounded-xl p-2 transition-colors hover:bg-white/10 hover:text-primary";
 const trayLabelClass =
   "font-display hidden text-[10px] uppercase tracking-wider text-muted-foreground group-hover:text-primary md:block";
 const fieldClass =
-  "bg-background/40 border-primary/20 text-foreground placeholder:text-muted-foreground focus-visible:ring-primary";
+  "border-white/10 bg-white/5 text-foreground placeholder:text-muted-foreground focus-visible:ring-ring";
 const titleClass = "font-display text-glow text-lg tracking-widest text-primary";
 
 function Jarvis() {
@@ -182,13 +182,9 @@ function Jarvis() {
 
   return (
     <main className="relative flex min-h-screen flex-col overflow-hidden">
-      <div
-        className="animate-scan-line pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-transparent via-primary/8 to-transparent"
-        aria-hidden
-      />
 
-      <header className="flex items-center justify-between px-6 py-6 md:px-12">
-        <h1 className="font-display text-glow text-lg tracking-[0.3em] text-primary">PROJECT-JARVIS By GAVII</h1>
+      <header className="flex items-center justify-between px-6 py-4 md:px-10">
+        <h1 className="font-display text-sm font-semibold tracking-[0.2em] text-foreground">PROJECT-JARVIS By GAVII</h1>
         <div className="flex items-center gap-4">
           <span
             className="font-display flex items-center gap-2 text-xs tracking-[0.2em] text-primary"
@@ -329,7 +325,7 @@ function Jarvis() {
           <Dialog>
             <DialogTrigger asChild>
               <button
-                className="group flex flex-col items-center gap-1 rounded-xl p-2 transition-colors hover:bg-primary/10 hover:text-primary"
+                className="group flex flex-col items-center gap-1 rounded-xl p-2 transition-colors hover:bg-white/10 hover:text-primary"
                 aria-label="Assistant Identity"
               >
                 <Bot className="h-5 w-5 text-primary/80 group-hover:text-primary" />
@@ -340,7 +336,7 @@ function Jarvis() {
             </DialogTrigger>
             <DialogContent className="holo-panel max-w-xl border-none sm:rounded-2xl">
               <DialogHeader>
-                <DialogTitle className="font-display text-glow text-lg tracking-widest text-primary">
+                <DialogTitle className="font-display text-sm font-medium tracking-wide text-foreground">
                   ASSISTANT IDENTITY
                 </DialogTitle>
                 <DialogDescription className="text-muted-foreground">
@@ -385,7 +381,7 @@ function Jarvis() {
           <Dialog>
             <DialogTrigger asChild>
               <button
-                className="group flex flex-col items-center gap-1 rounded-xl p-2 transition-colors hover:bg-primary/10 hover:text-primary"
+                className="group flex flex-col items-center gap-1 rounded-xl p-2 transition-colors hover:bg-white/10 hover:text-primary"
                 aria-label="API Keys"
               >
                 <Key className="h-5 w-5 text-primary/80 group-hover:text-primary" />
@@ -396,7 +392,7 @@ function Jarvis() {
             </DialogTrigger>
             <DialogContent className="holo-panel max-w-xl border-none sm:rounded-2xl">
               <DialogHeader>
-                <DialogTitle className="font-display text-glow text-lg tracking-widest text-primary">
+                <DialogTitle className="font-display text-sm font-medium tracking-wide text-foreground">
                   API KEYS
                 </DialogTitle>
                 <DialogDescription className="text-muted-foreground">
@@ -448,7 +444,7 @@ function Jarvis() {
         </section>
 
         <aside className="holo-panel flex w-full flex-col rounded-2xl p-4 md:w-[22rem] md:max-w-sm lg:w-96">
-          <h2 className="font-display text-glow mb-3 text-xs tracking-[0.3em] text-primary">
+          <h2 className="font-display mb-3 text-[11px] font-medium uppercase tracking-[0.2em] text-muted-foreground">
             {assistantName} · TRANSCRIPT
           </h2>
           <div
@@ -493,7 +489,7 @@ function Jarvis() {
             )}
           >
             <div className="flex items-center justify-between border-b border-primary/20 px-4 py-2">
-              <span className="font-display text-glow text-xs tracking-[0.3em] text-primary">
+              <span className="font-display text-xs font-medium tracking-[0.2em] text-foreground">
                 {assistantName} · VISION
               </span>
               <div className="flex items-center gap-1">
@@ -524,7 +520,7 @@ function Jarvis() {
               </div>
             </div>
             {visionState !== "min" && (
-              <div className="grid-floor flex flex-1 items-center justify-center">
+              <div className="flex flex-1 items-center justify-center">
                 <p className="font-display text-xs tracking-[0.3em] text-muted-foreground">
                   VISION FEED · OFFLINE
                 </p>
