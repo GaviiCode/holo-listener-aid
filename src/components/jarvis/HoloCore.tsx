@@ -47,22 +47,16 @@ export function HoloCore({ listening, levels }: Props) {
         smooth[i] = (smooth[i] ?? 0) + (target - (smooth[i] ?? 0)) * 0.22;
       }
 
-      // rotating outer arcs
+      // soft rotating outer ring
       ctx.save();
       ctx.translate(cx, cy);
-      ctx.rotate(t / 6000);
-      for (const [r, span, w] of [
-        [186, 1.5, 1.5],
-        [170, 0.7, 1],
-        [200, 0.35, 2.5],
-      ] as const) {
-        ctx.beginPath();
-        ctx.arc(0, 0, r, 0, span);
-        ctx.strokeStyle = primary;
-        ctx.globalAlpha = 0.5;
-        ctx.lineWidth = w;
-        ctx.stroke();
-      }
+      ctx.rotate(t / 9000);
+      ctx.beginPath();
+      ctx.arc(0, 0, 190, 0, 1.2);
+      ctx.strokeStyle = primary;
+      ctx.globalAlpha = 0.3;
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
       ctx.restore();
 
       // frequency bars around the core
@@ -81,7 +75,7 @@ export function HoloCore({ listening, levels }: Props) {
         grad.addColorStop(0, accent);
         grad.addColorStop(1, primary);
         ctx.strokeStyle = grad;
-        ctx.globalAlpha = listeningRef.current ? 0.95 : 0.55;
+        ctx.globalAlpha = listeningRef.current ? 0.9 : 0.5;
         ctx.lineWidth = 3;
         ctx.lineCap = "round";
         ctx.beginPath();
@@ -113,28 +107,15 @@ export function HoloCore({ listening, levels }: Props) {
 
   return (
     <div className="relative flex items-center justify-center">
-      <div className="pointer-events-none absolute inset-0 grid-floor" aria-hidden />
-      <div
-        className="animate-holo-pulse pointer-events-none absolute h-72 w-72 rounded-full bg-primary/25 blur-3xl"
-        aria-hidden
-      />
       <div className="animate-holo-float relative">
-        <div
-          className="animate-holo-spin absolute inset-6 rounded-full border border-primary/25"
-          aria-hidden
-        />
-        <div
-          className="animate-holo-spin-rev absolute inset-16 rounded-full border border-dashed border-accent/30"
-          aria-hidden
-        />
         <canvas
           ref={canvasRef}
           style={{ width: 460, height: 460 }}
-          className="relative max-w-[86vw]"
+          className="relative max-w-[80vw]"
           aria-label="Jarvis audio visualiser"
         />
-        <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-          <span className="font-display text-glow text-2xl tracking-[0.4em] text-primary">
+        <div className="pointer-events-none absolute inset-x-0 bottom-2 flex justify-center">
+          <span className="holo-panel rounded-full px-5 py-1.5 text-xs font-medium tracking-[0.3em] text-primary">
             {listening ? "LISTENING" : "IDLE"}
           </span>
         </div>
