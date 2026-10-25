@@ -93,8 +93,15 @@ const titleClass = "font-display text-sm font-medium tracking-wide text-foregrou
 function Jarvis() {
   const { listening, levels, error, toggle } = useMicAnalyser();
   const [log, setLog] = useState<Entry[]>([]);
-  const [assistantName, setAssistantName] = useState(() => localStorage.getItem("jarvis.name") || "JARVIS");
-  const [wakePhrase, setWakePhrase] = useState(() => localStorage.getItem("jarvis.wake") || "Hey Jarvis");
+  const [assistantName, setAssistantName] = useState(() => {
+    // Migrate the old default "JARVIS" to the new one, keep any custom name
+    const stored = localStorage.getItem("jarvis.name");
+    return stored && stored !== "JARVIS" ? stored : "APRIL";
+  });
+  const [wakePhrase, setWakePhrase] = useState(() => {
+    const stored = localStorage.getItem("jarvis.wake");
+    return stored && stored !== "Hey Jarvis" ? stored : "Hey April";
+  });
   const [apiKeys, setApiKeys] = useState<Record<string, string>>(() =>
     Object.fromEntries(
       API_KEY_FIELDS.map((f) => [f.id, localStorage.getItem(`jarvis.key.${f.id}`) || ""]),
@@ -351,7 +358,7 @@ function Jarvis() {
                     id="assistant-name"
                     value={assistantName}
                     onChange={(e) => setAssistantName(e.target.value)}
-                    placeholder="JARVIS"
+                    placeholder="APRIL"
                     className="bg-background/40 border-primary/20 text-foreground placeholder:text-muted-foreground focus-visible:ring-primary"
                   />
                 </div>
@@ -363,7 +370,7 @@ function Jarvis() {
                     id="wake-phrase"
                     value={wakePhrase}
                     onChange={(e) => setWakePhrase(e.target.value)}
-                    placeholder="Hey Jarvis"
+                    placeholder="Hey April"
                     className="bg-background/40 border-primary/20 text-foreground placeholder:text-muted-foreground focus-visible:ring-primary"
                   />
                 </div>
