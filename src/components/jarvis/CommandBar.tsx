@@ -46,7 +46,7 @@ export function CommandBar({
   onToggleListening,
   onSubmit,
   onAttach,
-  assistantName = "Jarvis",
+  assistantName = "April",
 }: Props) {
   const [value, setValue] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
