@@ -107,12 +107,11 @@ function Jarvis() {
   const [visionOpen, setVisionOpen] = useState(false);
   const [visionState, setVisionState] = useState<"normal" | "full" | "min">("normal");
   const transcriptRef = useRef<HTMLDivElement>(null);
-  const replies = log.filter((e) => e.role === "jarvis");
 
   useEffect(() => {
     const el = transcriptRef.current;
     if (el) el.scrollTop = el.scrollHeight;
-  }, [replies.length]);
+  }, [log.length]);
 
   useEffect(() => {
     localStorage.setItem("jarvis.name", assistantName);
@@ -451,19 +450,27 @@ function Jarvis() {
             ref={transcriptRef}
             className="holo-scroll flex-1 space-y-3 overflow-y-auto pr-2 text-sm md:max-h-[70vh]"
           >
-            {replies.length === 0 ? (
+            {log.length === 0 ? (
               <p className="text-muted-foreground">
-                No responses yet. Ask {assistantName} something to begin.
+                No messages yet. Ask {assistantName} something to begin.
               </p>
             ) : (
-              replies.map((e) => (
-                <p key={e.id} className="text-primary/85">
-                  <span className="font-display mr-2 text-xs tracking-widest text-muted-foreground">
-                    Assistant
-                  </span>
-                  {e.text}
-                </p>
-              ))
+              log.map((e) =>
+                e.role === "user" ? (
+                  <div key={e.id} className="flex justify-end">
+                    <p className="max-w-[85%] rounded-3xl rounded-br-lg bg-secondary px-4 py-2.5 leading-snug text-foreground">
+                      {e.text}
+                    </p>
+                  </div>
+                ) : (
+                  <p key={e.id} className="leading-relaxed text-foreground/90">
+                    <span className="font-display mr-2 text-xs tracking-widest text-primary/80">
+                      Assistant
+                    </span>
+                    {e.text}
+                  </p>
+                ),
+              )
             )}
           </div>
         </aside>
