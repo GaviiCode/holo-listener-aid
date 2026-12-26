@@ -21,6 +21,11 @@ import {
   getVoiceStatus,
   startVoice,
   stopVoice,
+  setHumorLevel,
+  getGroqKeys,
+  addGroqKey,
+  selectGroqKey,
+  type GroqKeyStatus,
   type VoiceStatus,
 } from "@/lib/api";
 
@@ -52,6 +57,22 @@ function looksLikeWebsiteOpenRequest(
     /\b(open|visit|go to|navigate to|take me to|bring up|pull up|show me)\b/i.test(message) &&
       /(https?:\/\/|www\.|\b[a-z0-9-]+\.(?:com|org|net|io|co|gov|edu)\b|website|webpage|homepage|\bsite\b|wikipedia|youtube|spotify|google)/i.test(message)
   );
+}
+
+function browserTargetFromMarker(
+  marker: string,
+): string {
+  const raw = marker
+    .slice(BROWSER_NAVIGATION_PREFIX.length)
+    .trim();
+  const markdownUrl = raw.match(
+    /\]\((https?:\/\/[^)\s]+)\)/i,
+  );
+  if (markdownUrl?.[1]) {
+    return markdownUrl[1];
+  }
+
+  return raw;
 }
 
 import {
@@ -426,9 +447,24 @@ function Jarvis() {
 
       return Number(
         localStorage.getItem("jarvis.humor") ??
-          50,
+          75,
       );
     });
+
+  const [groqKeys, setGroqKeys] =
+    useState<GroqKeyStatus[]>([]);
+
+  const [groqKeyInput, setGroqKeyInput] =
+    useState("");
+
+  const [settingsOpen, setSettingsOpen] =
+    useState(false);
+
+  const [settingsError, setSettingsError] =
+    useState<string | null>(null);
+
+  const [savingSettings, setSavingSettings] =
+    useState(false);
 
   const [mics, setMics] = useState<
     {
@@ -459,6 +495,12 @@ function Jarvis() {
 
   const autoVoiceStartedRef =
   useRef(false);
+
+  const humorSyncedRef =
+    useRef(false);
+
+  const groqKeysSyncedRef =
+    useRef(false);
   
   const [backendOnline, setBackendOnline] =
     useState(false);
@@ -557,6 +599,51 @@ function Jarvis() {
     );
   }, [humor]);
 
+  const describeSettingsError = (
+    error: unknown,
+    fallback: string,
+  ) =>
+    // fetch() rejects with a TypeError when the backend is unreachable.
+    error instanceof TypeError
+      ? "Can't reach the JARVIS backend. Check that it is running."
+      : error instanceof Error
+        ? error.message
+        : fallback;
+
+  const saveSettings = async () => {
+    setSavingSettings(true);
+    setSettingsError(null);
+
+    try {
+      await setHumorLevel(humor);
+      if (groqKeyInput.trim()) {
+        setGroqKeys(await addGroqKey(groqKeyInput.trim()));
+        setGroqKeyInput("");
+      }
+      setSettingsOpen(false);
+    } catch (error) {
+      console.error("[JARVIS] Failed to save settings:", error);
+      setSettingsError(
+        describeSettingsError(error, "Unable to save settings."),
+      );
+    } finally {
+      setSavingSettings(false);
+    }
+  };
+
+  const changeGroqKey = async (value: string) => {
+    setSettingsError(null);
+
+    try {
+      setGroqKeys(await selectGroqKey(Number(value)));
+    } catch (error) {
+      console.error("[JARVIS] Failed to switch Groq key:", error);
+      setSettingsError(
+        describeSettingsError(error, "Unable to switch the Groq API key."),
+      );
+    }
+  };
+
   /*
   |--------------------------------------------------------------------------
   | MICROPHONE DISCOVERY
@@ -620,6 +707,23 @@ function Jarvis() {
         await response.json();
 
       setBackendOnline(true);
+
+      if (
+        !humorSyncedRef.current &&
+        typeof data.humor === "number"
+      ) {
+        setHumor(data.humor);
+        humorSyncedRef.current = true;
+      }
+
+      if (!groqKeysSyncedRef.current) {
+        try {
+          setGroqKeys(await getGroqKeys());
+          groqKeysSyncedRef.current = true;
+        } catch {
+          // The settings dialog can retry after the backend is ready.
+        }
+      }
       /*
       |--------------------------------------------------------------------------
       | AUTO START VOICE
@@ -831,6 +935,30 @@ function Jarvis() {
           voiceJarvisResponseRef.current =
             jarvisResponse;
 
+          let displayResponse = jarvisResponse;
+          if (
+            jarvisResponse.startsWith(
+              BROWSER_NAVIGATION_PREFIX,
+            )
+          ) {
+            const targetUrl =
+              browserTargetFromMarker(jarvisResponse);
+
+            // Never replace the GUI tab. If the browser blocks a background
+            // popup, keep April open and report the failure instead.
+            const opened = window.open(targetUrl, "_blank");
+            if (opened) {
+              opened.opener = null;
+            } else {
+              displayResponse =
+                "I couldn't open that webpage because the browser blocked a new tab.";
+            }
+
+            if (displayResponse === jarvisResponse) {
+              displayResponse = `Opening ${targetUrl}`;
+            }
+          }
+
           setLog((previous) => {
           /*
           |--------------------------------------------------------------------
@@ -866,7 +994,7 @@ function Jarvis() {
 
                   return {
                     ...entry,
-                    text: jarvisResponse,
+                    text: displayResponse,
                   };
                 },
               );
@@ -878,7 +1006,7 @@ function Jarvis() {
               {
                 id: Date.now(),
                 role: "jarvis",
-                text: jarvisResponse,
+                text: displayResponse,
               },
             ];
           });
@@ -1345,9 +1473,8 @@ function Jarvis() {
       */
 
       if (accumulated.startsWith(BROWSER_NAVIGATION_PREFIX)) {
-        const targetUrl = accumulated
-          .slice(BROWSER_NAVIGATION_PREFIX.length)
-          .trim();
+        const targetUrl =
+          browserTargetFromMarker(accumulated);
 
         if (pendingBrowserTab && !pendingBrowserTab.closed) {
           pendingBrowserTab.location.replace(targetUrl);
@@ -1813,7 +1940,13 @@ function Jarvis() {
               SETTINGS
           ================================================== */}
 
-          <Dialog>
+          <Dialog
+            open={settingsOpen}
+            onOpenChange={(open) => {
+              setSettingsOpen(open);
+              setSettingsError(null);
+            }}
+          >
 
             <DialogTrigger asChild>
 
@@ -1912,6 +2045,47 @@ function Jarvis() {
 
                 </div>
 
+                {/* GROQ API KEYS */}
+
+                <div className="space-y-3">
+
+                  <Label className="font-display text-xs tracking-widest text-primary">
+                    Groq API Key
+                  </Label>
+
+                  <Select
+                    value={
+                      groqKeys.find((item) => item.active)?.index.toString() ??
+                      (groqKeys[0]?.index.toString() || undefined)
+                    }
+                    onValueChange={changeGroqKey}
+                  >
+                    <SelectTrigger className={fieldClass}>
+                      <SelectValue placeholder="Select active key" />
+                    </SelectTrigger>
+                    <SelectContent className="holo-panel border-primary/20">
+                      {groqKeys.map((item) => (
+                        <SelectItem key={item.index} value={String(item.index)}>
+                          Key {item.index + 1} · {item.key}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+
+                  <Input
+                    className={fieldClass}
+                    type="password"
+                    value={groqKeyInput}
+                    onChange={(event) => setGroqKeyInput(event.target.value)}
+                    placeholder="Add another Groq API key"
+                  />
+
+                  <p className="text-[10px] text-muted-foreground">
+                    Keys are masked and stored locally outside Git. Save Settings to add a new key.
+                  </p>
+
+                </div>
+
                 {/* HUMOR */}
 
                 <div className="space-y-3">
@@ -1960,13 +2134,22 @@ function Jarvis() {
 
               <div className="pt-2">
 
-                <DialogClose asChild>
+                {settingsError && (
+                  <p
+                    role="alert"
+                    className="pb-3 text-xs text-destructive"
+                  >
+                    {settingsError}
+                  </p>
+                )}
 
-                  <Button className="w-full font-display tracking-widest">
-                    Save Settings
-                  </Button>
-
-                </DialogClose>
+                <Button
+                  className="w-full font-display tracking-widest"
+                  onClick={saveSettings}
+                  disabled={savingSettings}
+                >
+                  {savingSettings ? "Saving..." : "Save Settings"}
+                </Button>
 
               </div>
 

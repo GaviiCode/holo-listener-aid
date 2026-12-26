@@ -15,6 +15,12 @@ export type ProviderStatus = {
   providers: string[];
 };
 
+export type GroqKeyStatus = {
+  index: number;
+  key: string;
+  active: boolean;
+};
+
 export type HealthStatus = {
   status: string;
   provider: string;
@@ -24,6 +30,7 @@ export type HealthStatus = {
   fallback?: string;
   providers?: string[];
   voice?: boolean;
+  humor?: number;
 };
 
 export type VoiceStatus = {
@@ -158,6 +165,58 @@ export async function enableAutoMode(): Promise<ProviderStatus> {
   }
 
   return response.json();
+}
+
+// ============================================================
+// HUMOR SETTING
+// ============================================================
+
+export async function setHumorLevel(
+  humor: number,
+): Promise<{ success: boolean; humor: number }> {
+  const response = await fetch(
+    `${API_BASE_URL}/assistant/humor`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ humor }),
+    },
+  );
+
+  if (!response.ok) {
+    throw new Error("Unable to save April's humor setting.");
+  }
+
+  return response.json();
+}
+
+export async function getGroqKeys(): Promise<GroqKeyStatus[]> {
+  const response = await fetch(`${API_BASE_URL}/groq/keys`);
+  if (!response.ok) throw new Error("Unable to load Groq API keys.");
+  const data = await response.json();
+  return data.keys ?? [];
+}
+
+export async function addGroqKey(key: string): Promise<GroqKeyStatus[]> {
+  const response = await fetch(`${API_BASE_URL}/groq/keys`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ key }),
+  });
+  if (!response.ok) throw new Error("Unable to add the Groq API key.");
+  const data = await response.json();
+  return data.keys ?? [];
+}
+
+export async function selectGroqKey(index: number): Promise<GroqKeyStatus[]> {
+  const response = await fetch(`${API_BASE_URL}/groq/keys/active`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ index }),
+  });
+  if (!response.ok) throw new Error("Unable to switch the Groq API key.");
+  const data = await response.json();
+  return data.keys ?? [];
 }
 
 // ============================================================
