@@ -16,6 +16,7 @@ import {
 
 import { CommandBar } from "@/components/jarvis/CommandBar";
 import { HoloCore } from "@/components/jarvis/HoloCore";
+import { SecurityPanel } from "@/components/jarvis/SecurityPanel";
 import { useMicAnalyser } from "@/components/jarvis/useMicAnalyser";
 import {
   getVoiceStatus,
@@ -1891,6 +1892,12 @@ function Jarvis() {
 
           </Dialog>
 
+          <SecurityPanel
+            trayButtonClass={trayButtonClass}
+            trayLabelClass={trayLabelClass}
+            titleClass={titleClass}
+          />
+
           {/* ==================================================
               MEMORY
           ================================================== */}
@@ -2056,7 +2063,7 @@ function Jarvis() {
                   <Select
                     value={
                       groqKeys.find((item) => item.active)?.index.toString() ??
-                      (groqKeys[0]?.index.toString() || undefined)
+                      (groqKeys[0]?.index.toString() ?? "")
                     }
                     onValueChange={changeGroqKey}
                   >
