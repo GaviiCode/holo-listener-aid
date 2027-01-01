@@ -1549,7 +1549,10 @@ function Jarvis() {
   const [attachedFiles, setAttachedFiles] =
     useState<AttachedFile[]>([]);
 
-  // After a page reload, the backend still has the files.
+  const hasAttachedFiles = attachedFiles.length > 0;
+
+  // The backend's list is the real one: it outlives a page reload, and files
+  // can also be removed by asking, aloud or in the chat.
   useEffect(() => {
     if (!backendOnline) {
       return;
@@ -1557,9 +1560,14 @@ function Jarvis() {
 
     let cancelled = false;
 
-    fetch(`${BACKEND_URL}/files`)
-      .then((response) => response.json())
-      .then((data: { files?: AttachedFile[] }) => {
+    const refresh = async () => {
+      try {
+        const response = await fetch(`${BACKEND_URL}/files`);
+        if (!response.ok) {
+          return;
+        }
+
+        const data: { files?: AttachedFile[] } = await response.json();
         if (cancelled) {
           return;
         }
@@ -1568,13 +1576,21 @@ function Jarvis() {
           ...(data.files ?? []),
           ...previous.filter((file) => file.loading),
         ]);
-      })
-      .catch(() => {});
+      } catch {
+        // Tried again in a moment.
+      }
+    };
+
+    void refresh();
+    const timer = hasAttachedFiles
+      ? window.setInterval(refresh, 2000)
+      : undefined;
 
     return () => {
       cancelled = true;
+      window.clearInterval(timer);
     };
-  }, [backendOnline]);
+  }, [backendOnline, hasAttachedFiles]);
 
   const say = (text: string) => {
     setLog((previous) => [
