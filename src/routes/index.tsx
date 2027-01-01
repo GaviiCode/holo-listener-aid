@@ -14,7 +14,7 @@ import {
   X,
 } from "lucide-react";
 
-import { CommandBar } from "@/components/jarvis/CommandBar";
+import { CommandBar, type AttachedFile } from "@/components/jarvis/CommandBar";
 import { HoloCore } from "@/components/jarvis/HoloCore";
 import { SecurityPanel } from "@/components/jarvis/SecurityPanel";
 import { useMicAnalyser } from "@/components/jarvis/useMicAnalyser";
@@ -141,6 +141,8 @@ type Entry = {
 */
 
 const BACKEND_URL = "http://127.0.0.1:8000";
+
+const MAX_ATTACHED_FILES = 20;
 
 /*
 |--------------------------------------------------------------------------
@@ -1257,8 +1259,12 @@ function Jarvis() {
   const ask = async (
     text: string,
   ) => {
+    const files =
+      attachedFiles.filter((file) => !file.loading);
+
     const message =
-      text.trim();
+      text.trim() ||
+      (files.length ? "What is this?" : "");
 
     if (!message) {
       return;
@@ -1355,6 +1361,7 @@ function Jarvis() {
 
             body: JSON.stringify({
               message,
+              files: files.map((file) => file.id),
             }),
           },
         );
@@ -1539,38 +1546,126 @@ function Jarvis() {
   |--------------------------------------------------------------------------
   */
 
-  const attach = (
-    files: File[],
-    kind: string,
-  ) => {
-    const id =
-      Date.now();
+  const [attachedFiles, setAttachedFiles] =
+    useState<AttachedFile[]>([]);
 
-    const names =
-      files
-        .map(
-          (file) =>
-            file.name,
-        )
-        .join(", ");
+  // After a page reload, the backend still has the files.
+  useEffect(() => {
+    if (!backendOnline) {
+      return;
+    }
 
+    let cancelled = false;
+
+    fetch(`${BACKEND_URL}/files`)
+      .then((response) => response.json())
+      .then((data: { files?: AttachedFile[] }) => {
+        if (cancelled) {
+          return;
+        }
+
+        setAttachedFiles((previous) => [
+          ...(data.files ?? []),
+          ...previous.filter((file) => file.loading),
+        ]);
+      })
+      .catch(() => {});
+
+    return () => {
+      cancelled = true;
+    };
+  }, [backendOnline]);
+
+  const say = (text: string) => {
     setLog((previous) => [
       ...previous.slice(-6),
-
-      {
-        id,
-        role: "user",
-        text:
-          `Attached ${kind}: ${names}`,
-      },
-
-      {
-        id: id + 1,
-        role: "jarvis",
-        text:
-          `${assistantName} received ${files.length} ${kind} file(s): ${names}. File processing will be connected to the backend later.`,
-      },
+      { id: Date.now() + Math.random(), role: "jarvis", text },
     ]);
+  };
+
+  const attach = async (files: File[]) => {
+    // A folder also brings hidden files and packages nobody asks about.
+    const wanted = files.filter(
+      (file) =>
+        !/(^|\/)(\.|node_modules\/|__pycache__\/|desktop\.ini$|Thumbs\.db$)/i.test(
+          file.webkitRelativePath || file.name,
+        ),
+    );
+    const room = Math.max(0, MAX_ATTACHED_FILES - attachedFiles.length);
+    const chosen = wanted.slice(0, room);
+
+    if (chosen.length < wanted.length) {
+      say(
+        `I can keep ${MAX_ATTACHED_FILES} files at a time, so I left out ${wanted.length - chosen.length} of them.`,
+      );
+    } else if (!chosen.length) {
+      say("There was nothing in there I can read.");
+    }
+
+    const waiting = chosen.map((file) => ({
+      file,
+      id: `loading-${Math.random()}`,
+    }));
+
+    setAttachedFiles((previous) => [
+      ...previous,
+      ...waiting.map(({ file, id }) => ({
+        id,
+        name: file.name,
+        kind: "file",
+        loading: true,
+      })),
+    ]);
+
+    // One after another, so a large folder doesn't flood the backend.
+    for (const { file, id } of waiting) {
+      try {
+        const response = await fetch(`${BACKEND_URL}/files`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/octet-stream",
+            "X-File-Name": encodeURIComponent(file.name),
+          },
+          body: file,
+        });
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(
+            typeof data.detail === "string"
+              ? data.detail
+              : `I couldn't read ${file.name}.`,
+          );
+        }
+
+        setAttachedFiles((previous) =>
+          previous.map((entry) =>
+            entry.id === id ? (data as AttachedFile) : entry,
+          ),
+        );
+      } catch (error) {
+        setAttachedFiles((previous) =>
+          previous.filter((entry) => entry.id !== id),
+        );
+        say(
+          error instanceof Error && !(error instanceof TypeError)
+            ? error.message
+            : `I couldn't receive ${file.name}. Is the backend running?`,
+        );
+      }
+    }
+  };
+
+  const removeFile = async (id: string) => {
+    setAttachedFiles((previous) =>
+      previous.filter((entry) => entry.id !== id),
+    );
+
+    try {
+      await fetch(`${BACKEND_URL}/files/${id}`, { method: "DELETE" });
+    } catch {
+      // The backend is gone, and the files with it.
+    }
   };
 
   /*
@@ -2440,6 +2535,8 @@ function Jarvis() {
               }
               onSubmit={ask}
               onAttach={attach}
+              files={attachedFiles}
+              onRemoveFile={removeFile}
               assistantName={
                 assistantName
               }
